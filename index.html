@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Witches’ Vocabulary Match: The Crucible</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'IM Fell English SC', serif;
+      background: linear-gradient(135deg, #20123a 60%, #574477 100%);
+      color: #f8e6ca;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 700px;
+      margin: 48px auto;
+      padding: 36px;
+      background: rgba(38, 19, 55, 0.91);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      position: relative;
+      border: 4px solid #5d2181;
+    }
+    h1 {
+      font-size: 2.6em;
+      text-align: center;
+      color: #98ff94;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 10px #000, 0 0 20px #4e6565;
+    }
+    #level-info {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 1.13em;
+      color: #ffeac9;
+      text-shadow: 1px 1px 4px #372930;
+    }
+    .vocab-section {
+      display: flex;
+      justify-content: space-between;
+      margin: 30px 0;
+    }
+    .vocab-list, .def-list {
+      width: 45%;
+      min-width: 140px;
+      background: rgba(61, 31, 63, 0.65);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 4px 14px #2d1236b3;
+    }
+    .vocab-list li, .def-list li {
+      cursor: pointer;
+      background: #967bb6;
+      color: #26122a;
+      margin: 9px 0;
+      border-radius: 6px;
+      padding: 10px 13px;
+      transition: background 0.2s, color 0.1s;
+      border: 2px solid transparent;
+      user-select: none;
+    }
+    .vocab-list li.selected,
+    .def-list li.selected {
+      background: #20123a;
+      color: #eec76e;
+      border: 2px solid #98ff94;
+    }
+    .vocab-list li.matched,
+    .def-list li.matched {
+      background: #98ff94;
+      color: #20123a;
+      border: 2px solid #4ebc6e;
+      text-decoration: line-through;
+      cursor: default;
+    }
+    #match-message {
+      text-align: center;
+      margin: 16px 0 8px 0;
+      font-size: 1.13em;
+      min-height: 56px;
+    }
+    #next-level {
+      display: none;
+      background: #4ebc6e;
+      color: #14041a;
+      border: none;
+      padding: 12px 26px;
+      font-size: 1.2em;
+      border-radius: 7px;
+      margin: 24px auto 0 auto;
+      display: block;
+      cursor: pointer;
+      box-shadow: 0px 2px 10px #0b2e20c8;
+      transition: background 0.18s;
+    }
+    #next-level:hover {
+      background: #98ff94;
+      color: #222;
+    }
+    .magic-candle {
+      position: absolute;
+      top: -44px; left: 14px;
+      width: 38px; height: 55px;
+      z-index: 11;
+    }
+    .magic-candle2 { left: unset; right: 14px; }
+    footer {
+      text-align: center;
+      margin-top: 42px;
+      color: #a094d0b3;
+      font-size: 1em;
+    }
+    @media (max-width: 650px) {
+      .container { padding: 12px 3vw; }
+      .vocab-section { flex-direction: column; }
+      .vocab-list, .def-list { width: 96%; margin: 0 auto 12px auto;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <svg class="magic-candle" width="40" height="60" viewBox="0 0 40 60">
+      <ellipse cx="20" cy="50" rx="13" ry="9" fill="#444" />
+      <rect x="13" y="18" width="14" height="32" rx="6" fill="#f4ede0" />
+      <ellipse cx="20" cy="20" rx="7" ry="4" fill="#dabea2" />
+      <polygon points="20,6 24,24 16,24" fill="gold" opacity="0.83">
+        <animate attributeName="opacity" values="0.7;1;0.5;0.55;0.7" dur="2.1s" repeatCount="indefinite"/>
+        <animate attributeName="points" values="20,5 23,24 17,24; 20,6 24,24 16,24; 20,7 24,24 16,24; 20,6 24,24 16,24" dur="2.7s" repeatCount="indefinite"/>
+      </polygon>
+    </svg>
+    <svg class="magic-candle magic-candle2" width="40" height="60" viewBox="0 0 40 60">
+      <ellipse cx="20" cy="50" rx="13" ry="9" fill="#333" />
+      <rect x="13" y="16" width="14" height="34" rx="6" fill="#f7f1e9" />
+      <ellipse cx="20" cy="18" rx="7" ry="4" fill="#eed4b5" />
+      <polygon points="20,8 24,26 16,26" fill="#ffe378" opacity="0.85">
+        <animate attributeName="opacity" values="0.9;1;0.6;0.8;0.9" dur="2.4s" repeatCount="indefinite"/>
+        <animate attributeName="points" values="20,8 24,26 16,26; 20,9 24,26 16,26; 20,8 24,26 16,26" dur="3.1s" repeatCount="indefinite"/>
+      </polygon>
+    </svg>
+    <h1>Witches’ Vocabulary Match</h1>
+    <div id="level-info"></div>
+    <div class="vocab-section">
+      <ul class="vocab-list" id="vocab-list"></ul>
+      <ul class="def-list" id="def-list"></ul>
+    </div>
+    <div id="match-message"></div>
+    <button id="next-level">Next Act <span id="next-act-number"></span></button>
+  </div>
+  <footer>Practice your Crucible vocab &mdash; cast a spell of knowledge!</footer>
+  <script>
+  const acts = [
+    {
+      act: 1,
+      vocab: [
+        { word: "Predilection", def: "A preference or special liking for something",
+          hint: "She has a predilection for adventure books and always picks them over mysteries."
+        },
+        { word: "Parochial", def: "Relating to a church parish; narrow-minded",
+          hint: "His parochial point of view kept him from understanding people from other cultures."
+        },
+        { word: "Ingratiating", def: "Intended to gain approval or favor",
+          hint: "The ingratiating student laughed at all the teacher’s jokes hoping for extra credit."
+        },
+        { word: "Dissembling", def: "Concealing one's true motives or feelings",
+          hint: "Dissembling, he smiled even though he was angry inside."
+        },
+        { word: "Calumny", def: "False and defamatory statements meant to damage someone’s reputation",
+          hint: "The newspaper was sued for calumny after publishing lies about the celebrity."
+        }
+      ]
+    },
+    {
+      act: 2,
+      vocab: [
+        { word: "Poppet", def: "A small figure of a human being used in witchcraft",
+          hint: "As a gift, she received a tiny poppet dressed in colorful fabric."
+        },
+        { word: "Lechery", def: "Excessive or offensive sexual desire; lustfulness",
+          hint: "His lechery caused problems for him, as people avoided his inappropriate advances."
+        },
+        { word: "Condemnation", def: "The expression of strong disapproval; sentencing someone to punishment",
+          hint: "The judge’s condemnation of the crime was clear when he read the harsh sentence."
+        },
+        { word: "Magistrate", def: "A civil officer or judge who administers the law",
+          hint: "The magistrate listened carefully before making a decision in court."
+        },
+        { word: "Avidly", def: "With great interest or enthusiasm",
+          hint: "She avidly completed every puzzle she could find, rarely taking breaks."
+        }
+      ]
+    },
+    {
+      act: 3,
+      vocab: [
+        { word: "Deferentially", def: "In a manner showing respect and esteem due a superior or elder",
+          hint: "He spoke deferentially to his coach, always listening politely."
+        },
+        { word: "Immaculate", def: "Perfectly clean or free from flaws; pure",
+          hint: "The kitchen was immaculate after hours of cleaning; not a crumb in sight."
+        },
+        { word: "Effrontery", def: "Shameless boldness; insolence",
+          hint: "She had the effrontery to ask for dessert before finishing her meal."
+        },
+        { word: "Confounded", def: "Confused or perplexed",
+          hint: "The math problem confounded him, and he stared at it for a long time."
+        },
+        { word: "Ipso facto", def: "By that very fact or act",
+          hint: "If he refused to help, ipso facto, he was not a team player."
+        }
+      ]
+    },
+    {
+      act: 4,
+      vocab: [
+        { word: "Adamant", def: "Refusing to be persuaded or to change one’s mind",
+          hint: "She was adamant that she would finish her homework before watching TV."
+        },
+        { word: "Cleft", def: "A fissure or split, especially in rock",
+          hint: "A small cleft in the rock hid the family of lizards."
+        },
+        { word: "Gaunt", def: "Lean and haggard, especially because of suffering",
+          hint: "After hiking for days, he looked gaunt but relieved."
+        },
+        { word: "Penitence", def: "The action of feeling or showing sorrow and regret for having done wrong",
+          hint: "Her penitence was clear when she apologized and offered to help fix her mistake."
+        },
+        { word: "Sibilance", def: "A literary device where strongly stressed consonants are created deliberately, usually s and sh sounds",
+          hint: "The sibilance in the word 'hiss' makes it sound like a snake."
+        }
+      ]
+    }
+  ];
+
+  let currActIndex = 0;
+  let selectedWord = null;
+  let selectedDef = null;
+  let matches = {};
+  let shuffledVocab = [];
+  let shuffledDefs = [];
+  const vocabList = document.getElementById("vocab-list");
+  const defList = document.getElementById("def-list");
+  const matchMsg = document.getElementById("match-message");
+  const nextBtn = document.getElementById("next-level");
+  const nextActNum = document.getElementById("next-act-number");
+  const levelInfo = document.getElementById("level-info");
+
+  function speak(text) {
+    if ('speechSynthesis' in window) {
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.lang = 'en-US';
+      msg.rate = 0.88;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(msg);
+    }
+  }
+
+  function shuffle(array) {
+    let currentIndex = array.length, randomIndex;
+    while (currentIndex != 0) {
+      randomIndex = Math.floor(Math.random() * currentIndex);
+      currentIndex--;
+      [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+    }
+    return array;
+  }
+
+  function loadAct(index) {
+    selectedWord = null;
+    selectedDef = null;
+    matches = {};
+    matchMsg.textContent = "";
+    vocabList.innerHTML = "";
+    defList.innerHTML = "";
+    let actData = acts[index];
+    levelInfo.innerHTML = `Act ${actData.act}: Vocabulary Cauldron`;
+    shuffledVocab = shuffle(actData.vocab.map((item, i) => ({...item, idx: i})));
+    shuffledDefs = shuffle(actData.vocab.map((item, i) => ({...item, idx: i, def: item.def })));
+    shuffledVocab.forEach((item, i) => {
+      const li = document.createElement("li");
+      li.textContent = item.word + " 🔊";
+      li.dataset.idx = item.idx;
+      li.onclick = () => {
+        if (li.classList.contains("matched")) return;
+        selectWord(li);
+        speak(item.word);
+      };
+      li.onmouseenter = () => { li.style.textDecoration = "underline"; };
+      li.onmouseleave = () => { li.style.textDecoration = ""; };
+      vocabList.appendChild(li);
+    });
+    shuffledDefs.forEach((item, i) => {
+      const li = document.createElement("li");
+      li.textContent = item.def;
+      li.dataset.idx = item.idx;
+      li.onclick = () => {
+        if (li.classList.contains("matched")) return;
+        selectDef(li);
+      };
+      defList.appendChild(li);
+    });
+    if(index < acts.length-1) {
+      nextActNum.textContent = acts[index+1].act;
+    } else {
+      nextActNum.textContent = "🏆";
+    }
+    nextBtn.style.display = "none";
+  }
+
+  function selectWord(elem) {
+    if(elem.classList.contains("matched")) return;
+    if(selectedWord) selectedWord.classList.remove("selected");
+    selectedWord = elem;
+    selectedWord.classList.add("selected");
+    if (selectedDef) tryMatch();
+  }
+
+  function selectDef(elem) {
+    if(elem.classList.contains("matched")) return;
+    if(selectedDef) selectedDef.classList.remove("selected");
+    selectedDef = elem;
+    selectedDef.classList.add("selected");
+    if (selectedWord) tryMatch();
+  }
+
+  function tryMatch() {
+    if(!selectedWord || !selectedDef) return;
+    const wordIdx = Number(selectedWord.dataset.idx);
+    const defIdx = Number(selectedDef.dataset.idx);
+    const actWords = acts[currActIndex].vocab;
+
+    if(wordIdx === defIdx) {
+      selectedWord.classList.add("matched");
+      selectedWord.classList.remove("selected");
+      selectedDef.classList.add("matched");
+      selectedDef.classList.remove("selected");
+      matches[wordIdx] = true;
+      matchMsg.innerHTML = "✨ Correct! The spell worked. ✨";
+      selectedWord = null;
+      selectedDef = null;
+      checkLevelComplete();
+    } else {
+      matchMsg.innerHTML = "☠️ Incorrect - hint: " + actWords[wordIdx].hint;
+      setTimeout(() => {
+        if (selectedWord) selectedWord.classList.remove("selected");
+        if (selectedDef) selectedDef.classList.remove("selected");
+        selectedWord = null;
+        selectedDef = null;
+      }, 800);
+    }
+  }
+
+  function checkLevelComplete() {
+    if(Object.keys(matches).length === acts[currActIndex].vocab.length) {
+      if(currActIndex < acts.length-1) {
+        matchMsg.innerHTML = "<span style='color:#7fff90'>All matched! <b>Advance to the next Act.</b></span>";
+        nextBtn.style.display = "block";
+      } else {
+        matchMsg.innerHTML = "<span style='color:#ffe378'>You’ve mastered all the vocabulary spells! 🧙‍♀️</span>";
+        nextBtn.style.display = "none";
+      }
+    }
+  }
+
+  nextBtn.onclick = () => {
+    currActIndex++;
+    loadAct(currActIndex);
+    window.scrollTo(0,0);
+  };
+
+  loadAct(0);
+
+  </script>
+</body>
+</html>
